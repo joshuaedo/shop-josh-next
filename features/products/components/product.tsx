@@ -1,103 +1,43 @@
-import { cn, formatPrice } from '@/lib/utils';
-import { ExtendedProduct } from '../types/extensions';
-import { ProductImageGallery } from './product-image-gallery';
-import useMediaQuery from '@/hooks/use-media-query';
-import { Button } from '@/components/common/button';
-import useProductCart from '../hooks/use-product-cart';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/common/hover-card';
 import { siteConfig } from '@/config/site';
-import {
-  Drawer,
-  DrawerContent,
-  DrawerTrigger,
-} from '@/components/common/drawer';
-import { GeistSans } from 'geist/font/sans';
+import { Product as ProductType } from '@/lib/catalogue';
+import { formatPrice } from '@/lib/utils';
+import useProductCart, { useCartItems } from '../hooks/use-product-cart';
+import { ProductImageGallery } from './product-image-gallery';
 
-interface ProductProps {
-  product: ExtendedProduct;
-}
-
-export const Product = ({ product }: ProductProps) => {
-  const { name, price, description, images, category } = product;
-  const { addItem } = useProductCart();
-  const { lg } = useMediaQuery();
-  const { disclaimer } = siteConfig;
-
-  const ProductHeader = () => (
-    <div className={cn('space-y-1', lg ? 'text-xl' : 'text-lg')}>
-      <p className={cn('uppercase', lg ? '' : '')}>{name}</p>
-      <p className={cn('', lg ? 'text-base' : 'text-sm')}>{category?.name}</p>
-      <p className={cn('', lg ? '' : '')}>{formatPrice(price)}</p>
-    </div>
-  );
-
-  const ProductFooter = () => (
-    <div className={cn('divide-y divide-black', lg ? 'text-base' : 'text-sm')}>
-      <p className={cn('py-6 leading-6 border-t border-black', lg ? '' : '')}>
-        {description}
-      </p>
-      <div className={cn('py-6', lg ? '' : '')}>
-        {lg ? (
-          <HoverCard>
-            <HoverCardTrigger>
-              <span className='underline cursor-help'>Disclaimer</span>
-            </HoverCardTrigger>
-            <HoverCardContent>{disclaimer}</HoverCardContent>
-          </HoverCard>
-        ) : (
-          <Drawer>
-            <DrawerTrigger asChild>
-              <span className='underline cursor-help'>Disclaimer</span>
-            </DrawerTrigger>
-            <DrawerContent
-              className={cn(
-                GeistSans.className,
-                'px-6 pt-6 pb-16 font-medium text-sm lg:text-base'
-              )}
-            >
-              <article className='border border-black p-6 mt-12'>
-                {disclaimer}
-              </article>
-            </DrawerContent>
-          </Drawer>
-        )}
-      </div>
-      <Button
-        className='group justify-between text-sm lg:text-base'
-        onClick={() => addItem(product)}
-      >
-        Add to Cart
-        <span className='bg-black size-3 lg:size-4 rounded-[999px] group-hover:bg-white' />
-      </Button>
-    </div>
-  );
+export const Product = ({ product }: { product: ProductType }) => {
+  const { id, name, price, description, images, category } = product;
+  const { addItem, setIsOpen } = useProductCart();
+  const isInCart = useCartItems().some((item) => item.id === id);
 
   return (
-    <section
-      id='product'
-      className={cn(
-        'border-b border-black grid grid-cols-1 lg:grid-cols-2 lg:gap-x-6 place-content-center py-6'
-      )}
-    >
-      {lg ? (
-        <>
-          <ProductImageGallery images={images} alt={name} />
-          <div className='flex min-w-0 flex-col justify-between'>
-            <ProductHeader />
-            <ProductFooter />
-          </div>
-        </>
-      ) : (
-        <div className='space-y-6'>
-          <ProductHeader />
-          <ProductImageGallery images={images} alt={name} />
-          <ProductFooter />
-        </div>
-      )}
+    <section className='border-b border-black py-6 grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]'>
+      <header className='space-y-1 text-lg lg:text-xl lg:col-start-2'>
+        <h1 className='uppercase'>{name}</h1>
+        <p className='text-sm lg:text-base'>{category.name}</p>
+        <p>{formatPrice(price)}</p>
+      </header>
+      <div className='min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2'>
+        <ProductImageGallery images={images} alt={name} />
+      </div>
+      <div className='min-w-0 self-end divide-y divide-black border-t border-black text-sm lg:text-base lg:col-start-2'>
+        {description && (
+          <p className='py-6 leading-6 whitespace-pre-line'>{description}</p>
+        )}
+        <details className='py-6'>
+          <summary className='cursor-pointer w-fit underline list-none [&::-webkit-details-marker]:hidden'>
+            Disclaimer
+          </summary>
+          <p className='pt-4 leading-6'>{siteConfig.disclaimer}</p>
+        </details>
+        <button
+          type='button'
+          onClick={() => (isInCart ? setIsOpen(true) : addItem(product))}
+          className='group flex h-20 w-full items-center justify-between px-6 transition duration-300 hover:bg-black hover:text-white'
+        >
+          {isInCart ? 'View cart' : 'Add to cart'}
+          <span className='size-3 lg:size-4 rounded-full bg-black group-hover:bg-white' />
+        </button>
+      </div>
     </section>
   );
 };

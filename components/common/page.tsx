@@ -1,74 +1,57 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { opacity, perspective, anim, pageSlide } from '@/lib/anim';
+import { opacity, perspective, anim } from '@/lib/anim';
 import { cn } from '@/lib/utils';
-import { GeistSans } from 'geist/font/sans';
 import Navbar from '@/components/layout/navbar';
 import Footer from '@/components/layout/footer';
 import Toaster from '@/components/layout/toaster';
-import { usePathname } from 'next/navigation';
 import useMenu from '@/hooks/use-menu';
 import useLenisSmoothScroll from '@/hooks/use-lenis-smooth-scroll';
+import { useReturnToPlace } from '@/hooks/use-scroll-position';
 import { AnimatedPageLoader } from './loader';
-import usePageLoader from '@/hooks/use-page-loader';
 
-export const Page = ({ children }: { children: React.ReactNode }) => {
-  const pathname = usePathname();
-  const { isPageLoading } = usePageLoader();
-  const isHomePage = pathname === '/';
+interface PageProps {
+  children: React.ReactNode;
+  /** The bedroom fills the screen, with white text over it and no footer. */
+  isRoom?: boolean;
+}
+
+export const Page = ({ children, isRoom = false }: PageProps) => {
   const { blurOnOpen } = useMenu();
-  const [currentStyle, setCurrentStyle] = useState({
-    bgColor: isHomePage ? 'bg-black' : 'bg-white',
-  });
-  const [shouldAnimate, setShouldAnimate] = useState(false);
 
-  useLenisSmoothScroll();
-
-  useEffect(() => {
-    if (!isPageLoading) {
-      const timeout = setTimeout(() => {
-        setShouldAnimate(true);
-        setCurrentStyle({
-          bgColor: isHomePage ? 'bg-black' : 'bg-white',
-        });
-      }, 2500);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [isPageLoading, isHomePage]);
+  useReturnToPlace();
+  useLenisSmoothScroll(!isRoom);
 
   return (
     <div
       className={cn(
-        GeistSans.className,
         'font-medium tracking-tight',
-        currentStyle.bgColor,
-        shouldAnimate && !isPageLoading && 'transition-all duration-[2500ms]'
+        isRoom ? 'bg-black' : 'bg-white'
       )}
     >
+      {isRoom && (
+        // iPhone Safari colours its bars from the page behind
+        <style jsx global>{`
+          html,
+          body {
+            background: #000;
+          }
+        `}</style>
+      )}
       <AnimatedPageLoader />
-      <motion.div
-        className={cn(
-          'bg-white',
-          shouldAnimate && !isPageLoading && 'transition-all duration-[2500ms]'
-        )}
-        {...anim(perspective)}
-      >
-        <motion.div className={cn('min-h-[100svh]')} {...anim(opacity)}>
-          <Navbar />
+      <motion.div className={isRoom ? 'bg-black' : 'bg-white'} {...anim(perspective)}>
+        <motion.div className='min-h-[100svh]' {...anim(opacity)}>
+          <Navbar isRoom={isRoom} />
           <main
             style={blurOnOpen}
             className={cn(
               'min-h-[100svh]',
-              shouldAnimate &&
-                !isPageLoading &&
-                'transition-all duration-[2500ms]',
-              isHomePage ? '' : 'px-6 md:px-8 lg:px-12 pt-20 pb-12'
+              !isRoom && 'px-4 md:px-8 lg:px-12 pt-[69px] lg:pt-[73px] pb-12'
             )}
           >
             {children}
           </main>
-          <Footer />
+          {!isRoom && <Footer />}
           <Toaster />
         </motion.div>
       </motion.div>

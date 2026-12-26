@@ -1,95 +1,55 @@
-import { cn, formatPrice } from '@/lib/utils';
-import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/common/hover-card';
-import { ExtendedProduct } from '../types/extensions';
+import { Plus } from 'lucide-react';
+import { ProductCard } from '@/lib/catalogue';
+import { formatPrice } from '@/lib/utils';
 import useProductCart from '../hooks/use-product-cart';
 import { ProductImage } from './product-image';
-import React, { useMemo } from 'react';
 
-export const ProductGrid = ({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: React.ReactNode;
-}) => {
-  return (
-    <div
-      className={cn(
-        'w-full h-full py-6 gap-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 place-items-center',
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-};
+const sizes = '(min-width: 1280px) 23vw, (min-width: 768px) 31vw, 46vw';
 
-interface ProductGridItemProps extends React.HTMLAttributes<HTMLDivElement> {
-  product: ExtendedProduct;
+interface ProductGridProps {
+  products: ProductCard[];
+  /** Pictures at the top of the page load first, the rest as you scroll. */
+  isTopOfPage?: boolean;
 }
 
-export const ProductGridItem = React.forwardRef<
-  HTMLDivElement,
-  ProductGridItemProps
->(({ product, className }, ref) => {
-  const { name, price, slug, images } = product;
-  const { addItem } = useProductCart();
+export const ProductGrid = ({ products, isTopOfPage }: ProductGridProps) => {
+  const addItem = useProductCart((state) => state.addItem);
 
-  const productDetails = useMemo(() => {
-    return (
-      <div className='text-sm space-y-1 w-[275px] md:w-[300px] lg:w-[325px] xl:w-full'>
-        <div className='flex items-start justify-between gap-6'>
-          <HoverCard>
-            <HoverCardTrigger asChild>
-              <Link
-                href={slug ? `/products/${slug}` : '#'}
-                className='cursor-pointer uppercase line-clamp-2'
-              >
-                {name}
-              </Link>
-            </HoverCardTrigger>
-            <HoverCardContent>{name}</HoverCardContent>
-          </HoverCard>
-          <HoverCard>
-            <HoverCardTrigger asChild>
+  return (
+    <ul className='py-3 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-8 lg:gap-x-6 lg:gap-y-12'>
+      {products.map((product, index) => {
+        const { id, name, price, slug, images } = product;
+        return (
+          <li key={id} className='relative group'>
+            <Link href={`/products/${slug}`} className='block'>
+              <ProductImage
+                image={images[0]}
+                alt=''
+                sizes={sizes}
+                priority={isTopOfPage && index < 4}
+                className='mb-3 [&>img]:transition-transform [&>img]:duration-500 lg:group-hover:[&>img]:scale-105'
+              />
+              <p className='text-sm leading-snug line-clamp-2'>{name}</p>
+              <p className='mt-1 text-sm text-neutral-500'>
+                {formatPrice(price)}
+              </p>
+            </Link>
+            <div className='absolute top-0 inset-x-0 aspect-[4/5] pointer-events-none'>
               <button
                 type='button'
                 aria-label={`Add ${name} to cart`}
                 onClick={() => addItem(product)}
-                className='shrink-0'
+                className='pointer-events-auto absolute bottom-0 right-0 p-2'
               >
-                <PlusCircle className='cursor-pointer hover:text-white hover:fill-black' />
+                <span className='flex size-9 items-center justify-center rounded-full bg-white transition-colors hover:bg-black hover:text-white'>
+                  <Plus className='size-4' />
+                </span>
               </button>
-            </HoverCardTrigger>
-            <HoverCardContent>Add to cart</HoverCardContent>
-          </HoverCard>
-        </div>
-        {price && <div>{formatPrice(price)}</div>}
-      </div>
-    );
-  }, [name, price, slug, product, addItem]);
-
-  return (
-    <div ref={ref} className={cn('', className)}>
-      <div className='h-[460px] overflow-hidden space-y-4'>
-        <Link
-          href={slug ? `/products/${slug}` : '#'}
-          className='cursor-pointer h-full w-full'
-        >
-          <ProductImage image={images[0]} alt={name} type='grid-item' />
-        </Link>
-        <div className='w-full flex justify-center items-center'>
-          {productDetails}
-        </div>
-      </div>
-    </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
-});
-
-ProductGridItem.displayName = 'ProductGridItem';
+};

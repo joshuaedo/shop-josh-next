@@ -1,105 +1,64 @@
+import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import { ProductCart } from '@/features/products/components/product-cart';
-import useMediaQuery from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
-import Link from '@/components/common/link';
-import { usePathname } from 'next/navigation';
-import Menu from './menu';
 import useMenu from '@/hooks/use-menu';
-import { ProductSearch } from '@/features/products/components/product-search';
-import { useEffect, useState } from 'react';
-import usePageLoader from '@/hooks/use-page-loader';
-
-interface NavbarProps {}
+import Menu from './menu';
 
 const { title } = siteConfig;
 
-const Navbar = ({}: NavbarProps) => {
-  const pathname = usePathname();
+const routes = [
+  { href: '/categories/shop-all', label: 'Shop all' },
+  { href: '/categories/topwear', label: 'Topwear' },
+  {
+    href: '/products/maison-margiela-tabi-ankle-boots',
+    label: 'Tabi Ankle Boots',
+  },
+];
+
+const Navbar = ({ isRoom }: { isRoom: boolean }) => {
   const { blurOnOpen } = useMenu();
-  const { lg } = useMediaQuery();
-  const { isPageLoading } = usePageLoader();
-  const isHomePage = pathname === '/';
-  const [shouldAnimate, setShouldAnimate] = useState(false);
-  const [currentStyle, setCurrentStyle] = useState({
-    textColor: isHomePage ? 'text-white' : 'text-black',
-    bgColor: isHomePage ? '' : 'bg-white',
-    borderStyle: isHomePage ? '' : 'border-b border-black',
-  });
-
-  useEffect(() => {
-    // Only update styles when page is not loading
-    if (!isPageLoading) {
-      const timeout = setTimeout(() => {
-        setShouldAnimate(true);
-        setCurrentStyle({
-          textColor: isHomePage ? 'text-white' : 'text-black',
-          bgColor: isHomePage ? '' : 'bg-white',
-          borderStyle: isHomePage ? '' : 'border-b border-black',
-        });
-      }, 2500);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [isPageLoading, isHomePage]);
-
-  const routes = [
-    {
-      href: `/categories/topwear`,
-      label: 'topwear',
-    },
-    {
-      href: `/products/maison-margiela-tabi-ankle-boots`,
-      label: 'tabi ankle boots',
-    },
-    {
-      href: `/categories/shop-all`,
-      label: 'shop all',
-    },
-  ];
 
   return (
     <nav
       className={cn(
-        'fixed top-0 z-[100] capitalize text-sm lg:text-base flex items-center w-full px-6 md:px-8 lg:px-12',
-        shouldAnimate && !isPageLoading && 'transition-all duration-[2500ms]',
-        currentStyle.textColor,
-        currentStyle.bgColor
+        'fixed top-0 z-[100] text-sm lg:text-base w-full px-4 md:px-8 lg:px-12',
+        isRoom
+          ? 'text-white bg-gradient-to-b from-black/50 to-transparent'
+          : 'text-black bg-white'
       )}
     >
       <div
         className={cn(
-          'relative w-full h-full flex justify-between py-6',
-          shouldAnimate && !isPageLoading && 'transition-all duration-[2500ms]',
-          currentStyle.borderStyle
+          'relative flex justify-between py-6',
+          !isRoom && 'border-b border-black'
         )}
       >
-        <div className={cn('flex items-center gap-8')}>
+        <div className='flex items-center gap-4 lg:gap-8'>
           <Menu />
-          {lg ? (
-            <div style={blurOnOpen} className={cn('flex items-center gap-8')}>
-              {routes.map((route) => (
-                <Link
-                  key={route.label}
-                  href={route.href}
-                  className={cn('transition-colors')}
-                >
-                  {route.label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
+          <div style={blurOnOpen} className='flex items-center gap-8'>
+            {routes.map(({ href, label }, index) => (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  'whitespace-nowrap hover:underline underline-offset-4',
+                  // On a phone there is room for Shop all only, and the bedroom has its own button
+                  index === 0 && !isRoom ? '' : 'hidden lg:block'
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
         </div>
         <Link
           href='/'
-          className={cn(
-            'absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'
-          )}
+          className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap'
         >
           {title}
         </Link>
-        <ProductSearch />
-        <div style={blurOnOpen} className={cn('flex items-center')}>
+        <div style={blurOnOpen} className='flex items-center'>
           <ProductCart />
         </div>
       </div>

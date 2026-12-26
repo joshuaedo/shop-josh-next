@@ -1,29 +1,35 @@
-import { axiosShopInstance } from '@/lib/axios';
-import { OrderedProduct } from '../types/extensions';
 import { toast } from '@/hooks/use-toast';
-import { shopId } from '@/config';
+import { Authorization, baseURL, shopId } from '@/config';
+import { CartItem } from '../hooks/use-product-cart';
 
-const checkout = async (
-  products: OrderedProduct[],
-  subtotal: number,
-  shopUrl: string
-) => {
-  if (!products.length) {
-    toast({ title: 'Your cart is empty' });
-    return;
-  }
-
+const checkout = async (items: CartItem[], subtotal: number) => {
   try {
-    toast({
-      title: 'Checking out...',
-    });
-    const res = await axiosShopInstance.post(
-      `/checkout?shopId=${shopId}&shopUrl=${encodeURIComponent(shopUrl)}`,
-      { orderedProducts: products, subtotal }
+    toast({ title: 'Checking out...' });
+    // Without the ?checkout-… part, or the next checkout can't tell that it worked
+    const shopUrl = encodeURIComponent(location.origin + location.pathname);
+    const res = await fetch(
+      `${baseURL}/checkout?shopId=${shopId}&shopUrl=${shopUrl}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(Authorization ? { Authorization } : {}),
+        },
+        body: JSON.stringify({
+          orderedProducts: items.map(({ id, name, price, quantity }) => ({
+            id,
+            name,
+            price,
+            quantity,
+          })),
+          subtotal,
+        }),
+      }
     );
-    window.location = res.data.url;
-    return res;
-  } catch (error) {
+    const { url } = await res.json();
+    if (!res.ok || !url) throw new Error();
+    location.href = url;
+  } catch {
     toast({ title: "Checkout didn't work. Please try again." });
   }
 };

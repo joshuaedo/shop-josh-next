@@ -10,6 +10,8 @@ const config = {
     './features/**/*.{ts,tsx}',
   ],
   prefix: '',
+  // Taps on a phone shouldn't leave buttons looking hovered
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     container: {
       center: true,
@@ -69,12 +71,8 @@ const config = {
           to: { height: '0' },
         },
         pingWithScale: {
-          '0%, 100%': {
-            transform: 'scale(1)',
-          },
-          '50%': {
-            transform: 'scale(0.75)',
-          },
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(0.75)' },
         },
       },
       animation: {

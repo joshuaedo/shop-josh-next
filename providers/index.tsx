@@ -1,16 +1,21 @@
 import * as React from 'react';
-import { QueryProvider } from './query';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { CategoryLink } from '@/lib/catalogue';
 import { MenuProvider } from './menu';
-import { AnimationProvider } from './anim';
 import { SEOProvider } from './seo';
 
-const Providers = ({ children }: { children: React.ReactNode }) => {
+interface ProvidersProps {
+  children: React.ReactNode;
+  categories?: CategoryLink[];
+}
+
+const Providers = ({ children, categories }: ProvidersProps) => {
   return (
     <SEOProvider>
-      <MenuProvider>
-        <QueryProvider>
-          <AnimationProvider>{children}</AnimationProvider>
-        </QueryProvider>
+      <MenuProvider categories={categories}>
+        <MotionConfig reducedMotion='user'>
+          <AnimatePresence mode='wait' initial={false}>{children}</AnimatePresence>
+        </MotionConfig>
       </MenuProvider>
     </SEOProvider>
   );

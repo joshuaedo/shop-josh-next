@@ -1,45 +1,42 @@
+import { GetStaticProps } from 'next';
+import Link from 'next/link';
 import { PageHead } from '@/components/layout/head';
 import { Page } from '@/components/common/page';
-import { buttonVariants } from '@/components/common/button';
-import Link from 'next/link';
-import { cn } from '@/lib/utils';
 import { siteConfig } from '@/config/site';
-import { Suspense } from 'react';
-import { PageLoader } from '@/components/common/loader';
+import { CategoryLink, getCatalogue, REFRESH } from '@/lib/catalogue';
 
-interface NotFoundPageProps {}
-
-const NotFoundPage = ({}: NotFoundPageProps) => {
-  const { images, siteName } = siteConfig;
-  return (
-    <Suspense fallback={<PageLoader />}>
-      <PageHead
-        title={`404 on ${siteName}`}
-        description='Page not found'
-        image={images[1]}
-      />
-      <Page>
-        <div className='bg-gray-100 mt-8 flex items-center justify-center h-[80svh]'>
-          <div className='bg-gray-200 flex items-center justify-center w-[80%] md:w-[70%] lg:w-[60%] h-[70svh] md:h-[60svh]'>
-            <div className='flex flex-col items-center gap-2 lg:gap-4'>
-              <p className='text-lg lg:text-xl lowercase'>Page not found.</p>
-              <div className='flex gap-2 lg:gap-4'>
-                <Link
-                  href={'/'}
-                  className={cn(
-                    'text-xs md:text-sm',
-                    buttonVariants()({ variant: 'outline' })
-                  )}
-                >
-                  Go back to bedroom
-                </Link>
-              </div>
-            </div>
-          </div>
+const NotFoundPage = () => (
+  <>
+    <PageHead
+      title={`404 on ${siteConfig.siteName}`}
+      description='Page not found'
+    />
+    <Page>
+      <div className='flex min-h-[70svh] flex-col items-center justify-center gap-6'>
+        <h1 className='text-3xl lg:text-5xl tracking-tighter'>
+          Page not found
+        </h1>
+        <div className='flex gap-3 text-sm'>
+          <Link
+            href='/categories/shop-all'
+            className='rounded-full border border-black bg-black px-6 py-3 text-white'
+          >
+            Shop all
+          </Link>
+          <Link href='/' className='rounded-full border border-black px-6 py-3'>
+            Go back to bedroom
+          </Link>
         </div>
-      </Page>
-    </Suspense>
-  );
-};
+      </div>
+    </Page>
+  </>
+);
 
 export default NotFoundPage;
+
+export const getStaticProps: GetStaticProps<{
+  categories: CategoryLink[];
+}> = async () => ({
+  props: { categories: (await getCatalogue()).categories },
+  revalidate: REFRESH,
+});

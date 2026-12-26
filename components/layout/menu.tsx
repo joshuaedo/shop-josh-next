@@ -1,82 +1,46 @@
-import  useMenu  from '@/hooks/use-menu';
+import useMenu from '@/hooks/use-menu';
 import { AnimatePresence, motion } from 'framer-motion';
-import useCategory from '@/features/categories/hooks/use-category';
 import Link from 'next/link';
-import { anim, blur, height } from '@/lib/anim';
-import { useState } from 'react';
-import { cn, getChars } from '@/lib/utils';
-import useMediaQuery from '@/hooks/use-media-query';
+import { useEffect } from 'react';
+import { anim, height } from '@/lib/anim';
+import { getChars } from '@/lib/utils';
 
-interface MenuProps {}
+const Menu = () => {
+  const { isOpen, setIsOpen, toggleMenu, categories } = useMenu();
 
-const Menu = ({}: MenuProps) => {
-  const { isOpen, toggleMenu } = useMenu();
-  const { lg } = useMediaQuery();
-  const { allCategories: categories } = useCategory();
-  const [selectedLink, setSelectedLink] = useState({
-    isActive: false,
-    index: 0,
-  });
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [isOpen, setIsOpen]);
+
+  const links = [{ name: 'Shop all', slug: 'shop-all' }, ...categories];
 
   return (
     <>
-      {/* Trigger */}
-      <div role='button' onClick={toggleMenu}>
+      <button type='button' aria-expanded={isOpen} onClick={toggleMenu}>
         {isOpen ? 'Close' : 'Menu'}
-      </div>
+      </button>
 
       <AnimatePresence mode='wait'>
-        {isOpen && categories && (
+        {isOpen && (
           <motion.div
             {...anim(height)}
-            className={cn('fixed top-24 overflow-hidden')}
+            className='fixed left-0 px-4 md:px-8 lg:px-12 top-20 overflow-hidden'
           >
-            <div className={cn('flex flex-col space-y-3 lg:space-y-4')}>
-              {!lg && (
+            <div className='group flex flex-col max-h-[calc(100svh-6rem)] overflow-y-auto hide-scrollbar'>
+              {links.map(({ name, slug }) => (
                 <Link
-                  key={`aubrey_shop_all_graham`}
-                  href={`/categories/shop-all`}
+                  key={slug}
+                  href={`/categories/${slug}`}
                   onClick={toggleMenu}
+                  aria-label={name}
+                  className='py-1.5 lg:py-2 text-xl lg:text-2xl transition-opacity group-hover:opacity-60 hover:!opacity-100'
                 >
-                  <motion.p
-                    className={cn('text-lg lg:text-2xl truncate')}
-                    variants={blur}
-                  >
-                    {getChars('Shop All')}
-                  </motion.p>
+                  {getChars(name)}
                 </Link>
-              )}
-              <motion.p className={cn('text-xs lg:text-sm')} variants={blur}>
-                {getChars('Categories')}
-              </motion.p>
-              {categories?.map((link, index) => {
-                const { name, id, slug } = link;
-                return (
-                  <Link
-                    key={`aubrey_${id}_graham`}
-                    href={`/categories/${slug}`}
-                    onClick={toggleMenu}
-                  >
-                    <motion.p
-                      className={cn('text-lg lg:text-2xl truncate')}
-                      onMouseOver={() => {
-                        setSelectedLink({ isActive: true, index });
-                      }}
-                      onMouseLeave={() => {
-                        setSelectedLink({ isActive: false, index });
-                      }}
-                      variants={blur}
-                      animate={
-                        selectedLink.isActive && selectedLink.index !== index
-                          ? 'open'
-                          : 'closed'
-                      }
-                    >
-                      {getChars(name)}
-                    </motion.p>
-                  </Link>
-                );
-              })}
+              ))}
             </div>
           </motion.div>
         )}

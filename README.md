@@ -19,7 +19,7 @@ Live like Josh's alter ego, j@28. Inspired by Aubrey Graham.
 ### Frameworks
 
 - [Next.js](https://nextjs.org/) – React framework for building performant apps with the best developer experience
-- [React Query](https://tanstack.com/query) – Efficient data fetching and state management library for React applications
+- [Zustand](https://github.com/pmndrs/zustand) – Small state management library, used for the cart
 
 ### UI
 
@@ -28,12 +28,10 @@ Live like Josh's alter ego, j@28. Inspired by Aubrey Graham.
 - [Shadcn UI](https://ui.shadcn.com/) – Beautifully designed components that you can copy and paste into your app.
 - [Lucide](https://lucide.dev/) – Beautifully simple, pixel-perfect icons
 - [geist](https://vercel.com/font) – A typeface specifically designed for developers and designers. 
-- [next-themes](https://github.com/pacocoursey/next-themes) – A library for adding dark mode support to Next.js applications
 
 ### Code Quality
 
 - [TypeScript](https://www.typescriptlang.org/) – Static type checker for end-to-end typesafety
-- [Zod](https://github.com/colinhacks/zod) – A powerful TypeScript-first validation and parsing library for robust data handling.
 - [Prettier](https://prettier.io/) – Opinionated code formatter for consistent code style
 - [ESLint](https://eslint.org/) – Pluggable linter for Next.js and TypeScript
 
@@ -60,8 +58,6 @@ Live like Josh's alter ego, j@28. Inspired by Aubrey Graham.
 &#9745; build cart and implement checkout
 
 &#9745; filter and sort first 4 related products in product page
-
-&#9745; switch getAllCategories and getAllProducts to useInfiniteQuery
 
 &#9745; update database
 

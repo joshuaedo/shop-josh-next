@@ -11,13 +11,13 @@ const useMenu = () => {
     throw new Error('useMenu must be used within a MenuProvider');
   }
 
-  const { isOpen, setIsOpen } = context;
+  const { isOpen, setIsOpen, categories } = context;
 
   const blurOnOpen: React.CSSProperties = {
     filter: isOpen ? 'blur(5px)' : 'none',
     pointerEvents: isOpen ? 'none' : 'auto',
     opacity: isOpen && !isHomePage ? 0.5 : 1,
-    transition: 'opacity 1.5s ease-in-out, filter 1.5s ease-in-out',
+    transition: 'opacity 0.6s ease-in-out, filter 0.6s ease-in-out',
   };
 
   const toggleMenu = () => {
@@ -27,6 +27,7 @@ const useMenu = () => {
   return {
     isOpen,
     setIsOpen,
+    categories,
     blurOnOpen,
     toggleMenu,
   };

@@ -1,57 +1,40 @@
-import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 interface ProductImageProps {
-  type:
-    | 'grid-item'
-    | 'product-page-full'
-    | 'cart-item'
-    | 'product-page-preview';
+  image?: { url: string };
   alt: string;
-  image:
-    | {
-        url: string;
-      }
-    | undefined;
+  /** How wide the picture is on screen, so nobody downloads more than they see. */
+  sizes: string;
+  priority?: boolean;
   className?: string;
 }
 
+/** Every picture sits on the same light grey, whatever background it came with. */
 export const ProductImage = ({
-  type = 'grid-item',
   image,
   alt,
+  sizes,
+  priority,
   className,
-}: ProductImageProps) => {
-  const isProductPageFull = type === 'product-page-full';
-  const isProductPagePreview = type === 'product-page-preview';
-  const isCartItem = type === 'cart-item';
-  const isGridItem = type === 'grid-item';
-
-  return (
-    <div
-      className={cn(
-        'bg-white flex items-center justify-center aspect-[3/4]',
-        isProductPageFull ? 'w-full lg:max-h-[calc(100svh-102px)]' : '',
-        isProductPagePreview ? 'h-[calc((100svh-102px)/10)] ' : '',
-        isCartItem ? 'h-[calc((100svh-102px)/7)] border border-black' : '',
-        isGridItem ? 'h-[380px]' : '',
-        className
-      )}
-    >
+}: ProductImageProps) => (
+  <div
+    className={cn('relative aspect-[4/5] bg-[#f4f4f4] overflow-hidden', className)}
+  >
+    {image && (
       <Image
-        fetchPriority='high'
-        src={image?.url || ''}
+        src={image.url}
         alt={alt}
-        width={1650}
-        height={2200}
-        className={cn(
-          'object-center w-full h-full transition ease-in-out',
-          isProductPageFull ? 'object-contain' : '',
-          isProductPagePreview ? 'object-cover cursor-pointer' : '',
-          isCartItem ? 'object-cover' : '',
-          isGridItem ? 'object-contain cursor-pointer' : ''
-        )}
+        fill
+        sizes={sizes}
+        priority={priority}
+        // Tall photos fill the tile. Square, wide and very narrow ones are shown whole.
+        onLoad={({ currentTarget: img }) => {
+          const shape = img.naturalWidth / img.naturalHeight;
+          img.style.objectFit = shape > 0.6 && shape < 0.85 ? 'cover' : 'contain';
+        }}
+        className='object-contain mix-blend-multiply'
       />
-    </div>
-  );
-};
+    )}
+  </div>
+);

@@ -1,70 +1,44 @@
+// The bedroom at 32 pixels wide, shown blurred until the real picture arrives
 const blurDataUrl =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGOobGn48/dTRloMCysDQ/+EFlNT/cy87NRYbwCV/QonfvGUXgAAAABJRU5ErkJggg==';
-
-export type HotspotPositionType = {
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
+  'data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAADwBQCdASogABQAPu1qq08ppiOiMBgIATAdiWUAy22oEfmQbErb+hFPG+TW8KGqf+YXRuivvP3PAAD9dnwkGuLsLNmu7x3WMgudokqvpM6VoH5/dZu5Z4y33nw8yVVtp8U6RSF3z7pE6xr9IKMKY2tkBp3A0XFDH4wOwqKN32+KaUNXE1zzApjrpOvQbeEJHlmF8qp5VJ70FM9G5o2XSNUVOtW0PM7qeXv2+aBwCgcqhTyEOpDSowLTqu0ZWwPrCBYxuwcgjmM6gWc/zRr1wGPu5EyR/vT+u+iSzWazbS55O0Tw6GH5hB4W6N53rsuAAAA=';
 
 export type BedroomHotspotType = {
   name: string;
   href: string;
-  position: {
-    default: HotspotPositionType;
-    lg?: HotspotPositionType;
-  };
+  /** Where the dot sits on the picture, in percent. */
+  position: { left: string; top: string };
 };
 
 const bedroomHotspots: BedroomHotspotType[] = [
   {
     name: 'nike clb hat',
     href: '/products/nike-clb-hat',
-    position: {
-      default: { left: 11.2, top: 64.0 },
-      lg: { left: 11.2, top: 66.5 },
-    },
+    position: { left: '11.2%', top: '64.0%' },
   },
   {
     name: 'topwear',
     href: '/categories/topwear',
-    position: {
-      default: { left: 22.2, top: 61.5 },
-      lg: { left: 22.2, top: 63.0 },
-    },
+    position: { left: '22.2%', top: '61.5%' },
   },
   {
     name: 'home decor',
     href: '/categories/books-and-home-decor',
-    position: {
-      default: { left: 55.2, bottom: 15.5 },
-      lg: { left: 55.2, bottom: 15.5 },
-    },
+    position: { left: '55.2%', top: '78.5%' },
   },
   {
     name: 'personal care essentials',
     href: '/categories/personal-care-essentials',
-    position: {
-      default: { right: 5.8, top: 47.5 },
-      lg: { right: 5.8, top: 47.5 },
-    },
+    position: { left: '90.4%', top: '47.5%' },
   },
   {
     name: 'williamsburg sleepover',
     href: '/products/williamsburg-sleepover',
-    position: {
-      default: { right: 67.8, bottom: 10.5 },
-      lg: { right: 67.8, bottom: 1.5 },
-    },
+    position: { left: '28.4%', top: '83.0%' },
   },
   {
     name: 'titles ruin everything',
     href: '/products/titles-ruin-everything',
-    position: {
-      default: { right: 26.8, top: 20.5 },
-      lg: { right: 26.8, top: 15.5 },
-    },
+    position: { left: '69.4%', top: '20.5%' },
   },
 ];
 

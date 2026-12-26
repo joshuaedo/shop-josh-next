@@ -1,64 +1,66 @@
+import { GetStaticPaths, GetStaticProps } from 'next';
 import { PageHead } from '@/components/layout/head';
 import { Page } from '@/components/common/page';
-import { Header } from '@/components/common/header';
-import {
-  ProductGrid,
-  ProductGridItem,
-} from '@/features/products/components/product-grid';
-import { PageLoader } from '@/components/common/loader';
 import { siteConfig } from '@/config/site';
-import { GetServerSideProps } from 'next';
-import { getCategoryBySlug } from '@/features/categories/lib/queries';
-import { ExtendedCategory } from '@/features/categories/types/extensions';
-import { Suspense } from 'react';
-import { shuffle } from 'lodash';
-
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
+import { CategoryHeader } from '@/features/categories/components/category-header';
+import { ProductGrid } from '@/features/products/components/product-grid';
+import {
+  CategoryLink,
+  getCatalogue,
+  ProductCard,
+  REFRESH,
+  toCard,
+} from '@/lib/catalogue';
 
 interface CategoryPageProps {
-  category: ExtendedCategory;
+  category: CategoryLink;
+  products: ProductCard[];
+  categories: CategoryLink[];
 }
-const CategoryPage = ({ category }: CategoryPageProps) => {
-  const { description } = siteConfig;
-  const imageUrls = category?.images?.map((image) => image.url) || [];
-  const shuffledImages = shuffle(imageUrls);
-  return (
-    <Suspense fallback={<PageLoader />}>
-      <PageHead
-        title={category?.name}
-        description={description}
-        image={shuffledImages[0]}
+
+const CategoryPage = ({ category, products }: CategoryPageProps) => (
+  <>
+    <PageHead
+      title={category.name}
+      description={siteConfig.description}
+      image={products[0]?.images[0]?.url}
+    />
+    <Page>
+      <CategoryHeader
+        title={category.name}
+        count={products.length}
+        current={category.slug}
       />
-      <Page>
-        <Header title={category?.name} />
-        <ProductGrid>
-          {category?.products &&
-            category?.products?.map((product) => (
-              <ProductGridItem key={product?.id} product={product} />
-            ))}
-        </ProductGrid>
-      </Page>
-    </Suspense>
-  );
-};
+      <ProductGrid products={products} isTopOfPage />
+    </Page>
+  </>
+);
 
 export default CategoryPage;
 
-export const getServerSideProps: GetServerSideProps<
-  CategoryPageProps
-> = async ({ params }) => {
-  const { categorySlug } = params || {};
-  const category = await getCategoryBySlug({
-    productLimit: '16',
-    slug: typeof categorySlug === 'string' ? categorySlug : undefined,
-  });
+export const getStaticPaths: GetStaticPaths = async () => {
+  const { categories } = await getCatalogue();
+  return {
+    paths: categories.map(({ slug }) => ({ params: { categorySlug: slug } })),
+    fallback: 'blocking',
+  };
+};
 
-  if (!category) return { notFound: true };
+export const getStaticProps: GetStaticProps<CategoryPageProps> = async ({
+  params,
+}) => {
+  const { products, categories } = await getCatalogue();
+  const category = categories.find(({ slug }) => slug === params?.categorySlug);
+  if (!category) return { notFound: true, revalidate: REFRESH };
 
   return {
     props: {
       category,
+      products: products
+        .filter((product) => product.category.slug === category.slug)
+        .map(toCard),
+      categories,
     },
+    revalidate: REFRESH,
   };
 };

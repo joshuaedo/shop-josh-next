@@ -1,51 +1,42 @@
+import { GetStaticProps } from 'next';
 import { PageHead } from '@/components/layout/head';
 import { Page } from '@/components/common/page';
-import useProduct from '@/features/products/hooks/use-product';
-import { Header } from '@/components/common/header';
-import { Loader, PageLoader } from '@/components/common/loader';
-import {
-  ProductGrid,
-  ProductGridItem,
-} from '@/features/products/components/product-grid';
 import { siteConfig } from '@/config/site';
-import { Suspense } from 'react';
+import { CategoryHeader } from '@/features/categories/components/category-header';
+import { ProductGrid } from '@/features/products/components/product-grid';
+import {
+  CategoryLink,
+  getCatalogue,
+  ProductCard,
+  REFRESH,
+  toCard,
+} from '@/lib/catalogue';
 
-interface ShopAllPageProps {}
+interface ShopAllPageProps {
+  products: ProductCard[];
+  categories: CategoryLink[];
+}
 
-const ShopAllPage = ({}: ShopAllPageProps) => {
-  const { siteName, images } = siteConfig;
-  const { allProducts, lastProductRef, isGettingNextPage } = useProduct();
-
-  return (
-    <Suspense fallback={<PageLoader />}>
-      <PageHead
-        title='Shop All'
-        description={`Shop All on ${siteName}`}
-        image={images[1]}
+const ShopAllPage = ({ products }: ShopAllPageProps) => (
+  <>
+    <PageHead title='Shop all' description={`Shop all on ${siteConfig.siteName}`} />
+    <Page>
+      <CategoryHeader
+        title='Shop all'
+        count={products.length}
+        current='shop-all'
       />
-      <Page>
-        <Header title='Shop All' />
-        <ProductGrid>
-          {allProducts?.map((product, index) =>
-            index === allProducts?.length - 1 ? (
-              <ProductGridItem
-                product={product}
-                key={product?.id}
-                ref={lastProductRef}
-              />
-            ) : (
-              <ProductGridItem key={product?.id} product={product} />
-            )
-          )}
-        </ProductGrid>
-        {isGettingNextPage && (
-          <div className='min-h-[12.5svh] md:min-h-[25svh] lg:min-h-[37.5svh] xl:min-h-[50svh] flex items-center justify-center'>
-            <Loader />
-          </div>
-        )}
-      </Page>
-    </Suspense>
-  );
-};
+      <ProductGrid products={products} isTopOfPage />
+    </Page>
+  </>
+);
 
 export default ShopAllPage;
+
+export const getStaticProps: GetStaticProps<ShopAllPageProps> = async () => {
+  const { products, categories } = await getCatalogue();
+  return {
+    props: { products: products.map(toCard), categories },
+    revalidate: REFRESH,
+  };
+};

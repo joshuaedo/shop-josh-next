@@ -1,4 +1,4 @@
-const transition = { duration: 1.76, ease: [0.76, 0, 0.24, 1] };
+const transition = { duration: 0.7, ease: [0.76, 0, 0.24, 1] };
 
 export const perspective = {
   initial: {
@@ -46,23 +46,6 @@ export const height = {
   },
 };
 
-export const blur = {
-  initial: {
-    filter: 'blur(0px)',
-    opacity: 1,
-  },
-  open: {
-    filter: 'blur(1px)',
-    opacity: 0.8,
-    transition,
-  },
-  closed: {
-    filter: 'blur(0px)',
-    opacity: 1,
-    transition,
-  },
-};
-
 export const translate = {
   initial: {
     y: '100%',
@@ -76,27 +59,6 @@ export const translate = {
   exit: () => ({
     y: '100%',
     opacity: 0,
-    transition,
-  }),
-};
-
-export const cartSlide = {
-  initial: { x: '500px' },
-  enter: { x: '0', transition },
-  exit: {
-    x: '500px',
-    transition,
-  },
-};
-
-export const cartContentSlide = {
-  initial: { x: 80 },
-  enter: () => ({
-    x: 0,
-    transition,
-  }),
-  exit: () => ({
-    x: 80,
     transition,
   }),
 };
@@ -116,22 +78,16 @@ export const pageSlide = {
 
 type Perspective = typeof perspective;
 type Opacity = typeof opacity;
-type Blur = typeof blur;
 type Translate = typeof translate;
 type Height = typeof height;
-type CartSlide = typeof cartSlide;
-type CartContentSlide = typeof cartContentSlide;
 type PageSlide = typeof pageSlide;
 
 export type AnimationVariants =
   | Perspective
   | PageSlide
   | Opacity
-  | Blur
   | Height
-  | Translate
-  | CartSlide
-  | CartContentSlide;
+  | Translate;
 
 export const anim = (variants: AnimationVariants) => {
   return {

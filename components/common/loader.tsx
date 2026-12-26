@@ -1,6 +1,5 @@
 import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
-import { GeistSans } from 'geist/font/sans';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
 import { motion } from 'framer-motion';
@@ -24,7 +23,6 @@ const PageLoader = ({ pageTitle }: LoaderProps) => {
   return (
     <div
       className={cn(
-        GeistSans.className,
         'bg-white flex items-center justify-center text-xl h-screen animate-pulse font-medium tracking-tight'
       )}
     >
@@ -41,7 +39,6 @@ const AnimatedPageLoader = ({ pageTitle }: LoaderProps) => {
       <motion.div
         {...anim(pageSlide)}
         className={cn(
-          GeistSans.className,
           aplcn,
           'flex items-center justify-center text-xl animate-pulse font-medium tracking-tight'
         )}

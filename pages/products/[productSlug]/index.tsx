@@ -1,75 +1,81 @@
+import { GetStaticPaths, GetStaticProps } from 'next';
+import Link from 'next/link';
 import { PageHead } from '@/components/layout/head';
-import { PageLoader } from '@/components/common/loader';
 import { Page } from '@/components/common/page';
 import { Product } from '@/features/products/components/product';
-import { Header } from '@/components/common/header';
+import { ProductGrid } from '@/features/products/components/product-grid';
 import {
-  ProductGrid,
-  ProductGridItem,
-} from '@/features/products/components/product-grid';
-import { GetServerSideProps } from 'next';
-import { getProductBySlug } from '@/features/products/lib/queries';
-import { getCategoryBySlug } from '@/features/categories/lib/queries';
-import { ExtendedProduct } from '@/features/products/types/extensions';
-import { Suspense } from 'react';
-
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
+  CategoryLink,
+  getCatalogue,
+  Product as ProductType,
+  ProductCard,
+  REFRESH,
+  toCard,
+} from '@/lib/catalogue';
 
 interface ProductPageProps {
-  product: ExtendedProduct;
-  relatedProducts: ExtendedProduct[];
+  product: ProductType;
+  relatedProducts: ProductCard[];
+  categories: CategoryLink[];
 }
 
-const ProductPage = ({ product, relatedProducts }: ProductPageProps) => {
-  return (
-    <Suspense fallback={<PageLoader />}>
-      <PageHead
-        title={product?.name}
-        description={product?.description}
-        image={product?.images && product?.images[0]?.url}
-      />
-      <Page>
-        {product ? (
-          <Product product={product} />
-        ) : (
-          <div className='p-6'>No product found</div>
-        )}
-        <Header title='Related products' />
-        <ProductGrid>
-          {relatedProducts
-            ?.filter((relatedProduct) => relatedProduct?.id !== product?.id)
-            ?.slice(0, 3)
-            ?.map((product) => (
-              <ProductGridItem key={product?.id} product={product} />
-            ))}
-        </ProductGrid>
-      </Page>
-    </Suspense>
-  );
-};
+const ProductPage = ({ product, relatedProducts }: ProductPageProps) => (
+  <>
+    <PageHead
+      title={product.name}
+      description={product.description}
+      image={product.images[0]?.url}
+    />
+    <Page>
+      <Product product={product} />
+      {relatedProducts.length > 0 && (
+        <>
+          <div className='flex items-baseline justify-between pt-10 pb-3'>
+            <h2 className='text-xl lg:text-3xl tracking-tighter'>
+              Related products
+            </h2>
+            <Link
+              href='/categories/shop-all'
+              className='text-sm lg:text-base underline underline-offset-4'
+            >
+              Shop all
+            </Link>
+          </div>
+          <ProductGrid products={relatedProducts} />
+        </>
+      )}
+    </Page>
+  </>
+);
 
 export default ProductPage;
 
-export const getServerSideProps: GetServerSideProps<ProductPageProps> = async ({
+export const getStaticPaths: GetStaticPaths = async () => {
+  const { products } = await getCatalogue();
+  return {
+    paths: products.map(({ slug }) => ({ params: { productSlug: slug } })),
+    fallback: 'blocking',
+  };
+};
+
+export const getStaticProps: GetStaticProps<ProductPageProps> = async ({
   params,
 }) => {
-  const { productSlug } = params || {};
-  const product = await getProductBySlug(
-    typeof productSlug === 'string' ? productSlug : ''
-  );
-  if (!product) return { notFound: true };
+  const { products, categories } = await getCatalogue();
+  const product = products.find(({ slug }) => slug === params?.productSlug);
+  if (!product) return { notFound: true, revalidate: REFRESH };
 
-  const categorySlug = product?.categorySlug;
-  const relatedCategory = await getCategoryBySlug({
-    productLimit: '5',
-    slug: typeof categorySlug === 'string' ? categorySlug : undefined,
-  });
+  // The next four in the same category, so each product leads to different ones
+  const others = products.filter(
+    ({ category }) => category.slug === product.category.slug
+  );
+  const start = others.indexOf(product) + 1;
+  const relatedProducts = [...others.slice(start), ...others.slice(0, start - 1)]
+    .slice(0, 4)
+    .map(toCard);
 
   return {
-    props: {
-      product,
-      relatedProducts: relatedCategory?.products,
-    },
+    props: { product, relatedProducts, categories },
+    revalidate: REFRESH,
   };
 };

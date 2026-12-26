@@ -1,5 +1,6 @@
 import { siteConfig } from '@/config/site';
 import { NextSeo } from 'next-seo';
+import { useRouter } from 'next/router';
 
 interface HeadProps {
   title?: string | undefined;
@@ -7,9 +8,12 @@ interface HeadProps {
   image?: string | undefined;
 }
 
-const { siteName, creator, url, images } = siteConfig;
+const { siteName, creator, images } = siteConfig;
 
 const PageHead = ({ title, description, image }: HeadProps) => {
+  const { asPath } = useRouter();
+  const url = siteConfig.url + asPath.split(/[?#]/)[0];
+
   return (
     <NextSeo
       title={title}

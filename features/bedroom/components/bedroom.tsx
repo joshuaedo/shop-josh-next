@@ -1,75 +1,77 @@
-import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import { siteConfig } from '@/config/site';
-import { BedroomHotspotType } from '../lib/db';
+import { BedroomHotspotType, blurDataUrl } from '../lib/db';
 import { BedroomHotspot } from './bedroom-hotspot';
-import { useRef, useEffect } from 'react';
 
-const { images, title } = siteConfig;
-const src = images[3];
+// The room picture lives in public/bedroom, one file for each width
+const srcSet = (type: 'avif' | 'webp', widths: number[]) =>
+  widths.map((width) => `/bedroom/${width}.${type} ${width}w`).join(', ');
 
-interface BedroomProps {
-  blurDataURL: string;
-  hotspots: BedroomHotspotType[];
-}
-
-export const Bedroom = ({ blurDataURL, hotspots }: BedroomProps) => {
+export const Bedroom = ({ hotspots }: { hotspots: BedroomHotspotType[] }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
+    if (!container) return;
 
-    if (container) {
-      // Horizontal scrolling with the mouse wheel
-      const handleWheelScroll = (e: WheelEvent) => {
-        e.preventDefault();
-        container.scrollLeft += e.deltaY; // Apply horizontal scroll when using mouse wheel
-      };
-
-      container.addEventListener('wheel', handleWheelScroll);
-
-      // Clean up the event listener on unmount
-      return () => {
-        container.removeEventListener('wheel', handleWheelScroll);
-      };
-    }
+    // An ordinary mouse wheel only goes up and down, so turn that into sideways
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      container.scrollLeft += e.deltaY;
+    };
+    container.addEventListener('wheel', onWheel, { passive: false });
+    return () => container.removeEventListener('wheel', onWheel);
   }, []);
 
   return (
-    <section id='bedroom'>
+    <section className='relative h-[100svh] overflow-hidden bg-black'>
+      <h1 className='sr-only'>{siteConfig.title}</h1>
       <div
         ref={containerRef}
-        className='relative overflow-x-auto overflow-y-hidden' // Ensure horizontal scrolling
-        style={{ scrollBehavior: 'smooth' }} // Smooth scroll for better UX
+        className='h-full overflow-x-auto overflow-y-hidden overscroll-x-contain hide-scrollbar'
       >
-        <div className='relative h-[100vh] aspect-[16/10] lg:w-full'>
-          <picture className='h-[100vh] aspect-[16/10] lg:object-cover object-center'>
-            <source media='(min-width: 1024px)' srcSet={`${src}?w=4000`} />
-            <source media='(min-height: 600px)' srcSet={`${src}?w=2560`} />
-            <source media='(min-height: 500px)' srcSet={`${src}?w=1920`} />
-            <Image
-              ref={imageRef}
-              src={`${src}?w=1024`}
-              alt={title}
-              placeholder='blur'
-              blurDataURL={blurDataURL}
+        {/* Always covers the screen. When it is taller, more is cut from the top than the bottom. */}
+        <div
+          className='relative aspect-[16/10] w-[max(100vw,160svh)] bg-cover mt-[calc((100svh-max(62.5vw,100svh))*0.67)]'
+          style={{ backgroundImage: `url(${blurDataUrl})` }}
+        >
+          <picture>
+            <source
+              media='(min-width: 1024px)'
+              type='image/avif'
+              srcSet={srcSet('avif', [1280, 1920, 2560, 3200, 4000])}
+              sizes='max(100vw, 160vh)'
+            />
+            <source
+              type='image/avif'
+              srcSet={srcSet('avif', [1280, 1920, 2560])}
+              sizes='160vh'
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src='/bedroom/1920.webp'
+              srcSet={srcSet('webp', [1280, 1920, 2560])}
+              sizes='max(100vw, 160vh)'
+              alt=''
               width={4000}
               height={2500}
-              className='h-[100vh] aspect-[16/10] lg:object-cover'
-              priority
+              fetchPriority='high'
+              className='absolute inset-0 size-full'
             />
           </picture>
-          <div className='absolute inset-0'>
-            {hotspots.map((hotspot, index) => (
-              <BedroomHotspot
-                hotspot={hotspot}
-                key={index}
-                imageRef={imageRef}
-              />
-            ))}
-          </div>
+          {hotspots.map((hotspot) => (
+            <BedroomHotspot key={hotspot.href} hotspot={hotspot} />
+          ))}
         </div>
       </div>
+      <Link
+        href='/categories/shop-all'
+        className='absolute left-1/2 -translate-x-1/2 bottom-[max(1.5rem,env(safe-area-inset-bottom))] lg:bottom-10 rounded-full bg-white px-8 py-4 text-base text-black shadow-lg transition-colors hover:bg-black hover:text-white'
+      >
+        Shop all
+      </Link>
     </section>
   );
 };
