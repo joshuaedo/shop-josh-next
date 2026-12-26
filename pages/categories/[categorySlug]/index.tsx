@@ -54,6 +54,8 @@ export const getServerSideProps: GetServerSideProps<
     slug: typeof categorySlug === 'string' ? categorySlug : undefined,
   });
 
+  if (!category) return { notFound: true };
+
   return {
     props: {
       category,

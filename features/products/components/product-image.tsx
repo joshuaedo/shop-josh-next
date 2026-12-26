@@ -31,7 +31,7 @@ export const ProductImage = ({
     <div
       className={cn(
         'bg-white flex items-center justify-center aspect-[3/4]',
-        isProductPageFull ? 'lg:h-[calc(100svh-102px)]' : '',
+        isProductPageFull ? 'w-full lg:max-h-[calc(100svh-102px)]' : '',
         isProductPagePreview ? 'h-[calc((100svh-102px)/10)] ' : '',
         isCartItem ? 'h-[calc((100svh-102px)/7)] border border-black' : '',
         isGridItem ? 'h-[380px]' : '',

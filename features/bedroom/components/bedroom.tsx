@@ -57,21 +57,6 @@ export const Bedroom = ({ blurDataURL, hotspots }: BedroomProps) => {
               height={2500}
               className='h-[100vh] aspect-[16/10] lg:object-cover'
               priority
-              onLoad={() => {
-                if (imageRef.current) {
-                  const resizeObserver = new ResizeObserver(() => {
-                    requestAnimationFrame(() => {
-                      window.dispatchEvent(new Event('resize'));
-                    });
-                  });
-                  resizeObserver.observe(imageRef.current);
-                  return () => {
-                    if (imageRef.current) {
-                      resizeObserver.unobserve(imageRef.current);
-                    }
-                  };
-                }
-              }}
             />
           </picture>
           <div className='absolute inset-0'>

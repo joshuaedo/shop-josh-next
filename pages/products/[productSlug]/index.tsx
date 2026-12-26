@@ -58,6 +58,8 @@ export const getServerSideProps: GetServerSideProps<ProductPageProps> = async ({
   const product = await getProductBySlug(
     typeof productSlug === 'string' ? productSlug : ''
   );
+  if (!product) return { notFound: true };
+
   const categorySlug = product?.categorySlug;
   const relatedCategory = await getCategoryBySlug({
     productLimit: '5',

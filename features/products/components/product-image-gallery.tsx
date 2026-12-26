@@ -57,9 +57,11 @@ export const ProductImageGallery = ({
   }, [images, selectedImageIndex, alt]);
 
   return lg ? (
-    <div className='flex gap-6 justify-center'>
-      <div className='space-y-6'>{previewImages}</div>
-      <div>{fullImage}</div>
+    <div className='flex min-w-0 gap-6 justify-center'>
+      <div className='shrink-0 space-y-6'>{previewImages}</div>
+      <div className='min-w-0 flex-1 max-w-[calc((100svh-102px)*0.75)]'>
+        {fullImage}
+      </div>
     </div>
   ) : (
     <div className='flex flex-col space-y-6'>

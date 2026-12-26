@@ -32,31 +32,27 @@ export const BedroomHotspot = ({ hotspot, imageRef }: BedroomHotspotProps) => {
     const updatePosition = () => {
       if (imageRef.current) {
         const img = imageRef.current;
-        const naturalWidth = img.naturalWidth;
-        const naturalHeight = img.naturalHeight;
         const displayWidth = img.offsetWidth;
         const displayHeight = img.offsetHeight;
 
-        if (naturalWidth && naturalHeight && displayWidth && displayHeight) {
-          const scaleX = displayWidth / naturalWidth;
-          const scaleY = displayHeight / naturalHeight;
-
+        // The box has its size before the photo arrives, so the dots don't wait for the download
+        if (displayWidth && displayHeight) {
           // Use default or lg position based on screen size
           const positionSet = lg
             ? hotspot.position.lg
             : hotspot.position.default;
 
           const topPosition = positionSet?.top
-            ? (positionSet.top / 100) * naturalHeight * scaleY
+            ? (positionSet.top / 100) * displayHeight
             : null;
           const leftPosition = positionSet?.left
-            ? (positionSet.left / 100) * naturalWidth * scaleX
+            ? (positionSet.left / 100) * displayWidth
             : null;
           const bottomPosition = positionSet?.bottom
-            ? (positionSet.bottom / 100) * naturalHeight * scaleY
+            ? (positionSet.bottom / 100) * displayHeight
             : null;
           const rightPosition = positionSet?.right
-            ? (positionSet.right / 100) * naturalWidth * scaleX
+            ? (positionSet.right / 100) * displayWidth
             : null;
 
           setPosition({

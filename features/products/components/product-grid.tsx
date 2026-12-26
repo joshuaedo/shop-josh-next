@@ -46,17 +46,26 @@ export const ProductGridItem = React.forwardRef<
       <div className='text-sm space-y-1 w-[275px] md:w-[300px] lg:w-[325px] xl:w-full'>
         <div className='flex items-start justify-between gap-6'>
           <HoverCard>
-            <HoverCardTrigger className='cursor-pointer uppercase'>
-              {name}
+            <HoverCardTrigger asChild>
+              <Link
+                href={slug ? `/products/${slug}` : '#'}
+                className='cursor-pointer uppercase line-clamp-2'
+              >
+                {name}
+              </Link>
             </HoverCardTrigger>
             <HoverCardContent>{name}</HoverCardContent>
           </HoverCard>
           <HoverCard>
-            <HoverCardTrigger>
-              <PlusCircle
+            <HoverCardTrigger asChild>
+              <button
+                type='button'
+                aria-label={`Add ${name} to cart`}
                 onClick={() => addItem(product)}
-                className='cursor-pointer hover:text-white hover:fill-black'
-              />
+                className='shrink-0'
+              >
+                <PlusCircle className='cursor-pointer hover:text-white hover:fill-black' />
+              </button>
             </HoverCardTrigger>
             <HoverCardContent>Add to cart</HoverCardContent>
           </HoverCard>
@@ -64,7 +73,7 @@ export const ProductGridItem = React.forwardRef<
         {price && <div>{formatPrice(price)}</div>}
       </div>
     );
-  }, [name, price, product, addItem]);
+  }, [name, price, slug, product, addItem]);
 
   return (
     <div ref={ref} className={cn('', className)}>

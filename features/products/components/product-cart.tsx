@@ -16,7 +16,9 @@ interface ProductCartProps {}
 export const ProductCart = ({}: ProductCartProps) => {
   const { items, removeAll, removeItem, incrementItem, decrementItem } =
     useProductCart();
-  const { href: shopUrl } = useLocation();
+  const { origin, pathname } = useLocation();
+  // Without the ?checkout-… part, or the next checkout can't tell that it worked
+  const shopUrl = origin && `${origin}${pathname}`;
   const [isActive, setIsActive] = useState(false);
   const { isOpen } = useMenu();
   const searchParams = useSearchParams();
@@ -95,6 +97,7 @@ export const ProductCart = ({}: ProductCartProps) => {
               </section>
 
               <motion.section
+                data-lenis-prevent
                 {...anim(cartContentSlide)}
                 className={cn(
                   'w-full max-h-[425px] overflow-y-scroll hide-scrollbar'

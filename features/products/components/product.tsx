@@ -80,13 +80,13 @@ export const Product = ({ product }: ProductProps) => {
     <section
       id='product'
       className={cn(
-        'border-b border-black grid grid-cols-1 lg:grid-cols-2 place-content-center py-6'
+        'border-b border-black grid grid-cols-1 lg:grid-cols-2 lg:gap-x-6 place-content-center py-6'
       )}
     >
       {lg ? (
         <>
           <ProductImageGallery images={images} alt={name} />
-          <div className='flex flex-col justify-between'>
+          <div className='flex min-w-0 flex-col justify-between'>
             <ProductHeader />
             <ProductFooter />
           </div>

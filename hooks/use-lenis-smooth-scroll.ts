@@ -11,15 +11,18 @@ const useLenisSmoothScroll = () => {
 
     const lenis = new Lenis();
 
+    let frame = 0;
+
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      frame = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    frame = requestAnimationFrame(raf);
 
     // Clean up Lenis instance on component unmount
     return () => {
+      cancelAnimationFrame(frame);
       lenis.destroy();
     };
   }, [isHomePage]); // Depend on isHomePage to avoid unnecessary execution

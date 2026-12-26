@@ -53,8 +53,9 @@ const useProduct = (slug?: string | string[] | undefined) => {
       pages: initialProductPage ? [initialProductPage] : [],
       pageParams: [1],
     },
+    // An empty page means there is nothing left to load
     getNextPageParam: (lastPage, pages) => {
-      return pages.length + 1;
+      return lastPage?.length === 0 ? undefined : pages.length + 1;
     },
   });
 
